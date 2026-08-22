@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyBuddy AI - Study Assistant</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Bright Blue outer background */
+        body {
+            background-color: #3b82f6;
+            color: #1e293b;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- Sidebar Styling (Dark Navy) --- */
+        .sidebar {
+            width: 260px;
+            background: #172033;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+            gap: 16px;
+            color: #ffffff;
+        }
+
+        .sidebar-header {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .sidebar-title {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: #60a5fa;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .new-chat-btn {
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            transition: all 0.2s ease;
+        }
+
+        .new-chat-btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .history-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            color: #93c5fd;
+            cursor: pointer;
+            border: 1px solid transparent;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: all 0.2s ease;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        .history-item.active {
+            background: #2563eb;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* Sidebar Footer */
+        .sidebar-footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #e0e7ff;
+            font-weight: 600;
+            font-size: 13.5px;
+            padding: 4px 6px;
+        }
+
+        .user-info i {
+            font-size: 18px;
+            color: #60a5fa;
+        }
+
+        .logout-btn {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            text-decoration: none;
+            padding: 9px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background: #ef4444;
+            color: #ffffff;
+        }
+
+        /* --- Main Chat Layout --- */
+        .main-chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: #ffffff;
+        }
+
+        /* Dark Navy Header like the image */
+        .header {
+            background: #172033;
+            color: #ffffff;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .bot-avatar {
+            width: 42px;
+            height: 42px;
+            background: #3b82f6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #ffffff;
+        }
+
+        .header-info h2 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .header-info p {
+            font-size: 12px;
+            color: #93c5fd;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #e0e7ff;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 6px 14px;
+            border-radius: 20px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #22c55e;
+            border-radius: 50%;
+        }
+
+        /* Pure White Chat Container */
+        .chat-container {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            background: #ffffff;
+        }
+
+        .message {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            max-width: 75%;
+        }
+
+        .bot-message { align-self: flex-start; }
+        .user-message { align-self: flex-end; flex-direction: row-reverse; }
+
+        .msg-avatar {
+            width: 38px;
+            height: 38px;
+            background: #3b82f6;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        /* Light Blue Bubble from the image */
+        .msg-bubble {
+            padding: 14px 18px;
+            border-radius: 18px;
+            font-size: 14.5px;
+            line-height: 1.5;
+        }
+
+        .bot-message .msg-bubble {
+            background: #dbeafe;
+            color: #1e3a8a;
+            border-top-left-radius: 4px;
+        }
+
+        .user-message .msg-bubble {
+            background: #2563eb;
+            color: #ffffff;
+            border-top-right-radius: 4px;
+        }
+
+        /* Suggestions Bar */
+        .suggestions-container {
+            padding: 0 24px 12px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            background: #ffffff;
+        }
+
+        .suggestion-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #1e293b;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .suggestion-btn:hover {
+            background: #dbeafe;
+            border-color: #3b82f6;
+            color: #1e3a8a;
+        }
+
+        /* Light Blue Input Box from image */
+        .input-container {
+            padding: 0 24px 20px;
+            background: #ffffff;
+        }
+
+        .input-box {
+            display: flex;
+            align-items: center;
+            background: #dbeafe;
+            border: 1px solid #bfdbfe;
+            border-radius: 16px;
+            padding: 6px 8px 6px 18px;
+        }
+
+        .input-box:focus-within {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+        }
+
+        .input-box input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            padding: 10px 0;
+            font-size: 14.5px;
+            color: #1e3a8a;
+        }
+
+        .input-box input::placeholder {
+            color: #64748b;
+        }
+
+        .send-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: transform 0.2s ease;
+        }
+
+        .send-btn:hover {
+            background: #1d4ed8;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar for Chat History -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-title">
+                <i class="fa-solid fa-clock-rotate-left"></i> History
+            </div>
+            <button class="new-chat-btn" onclick="startNewChat()">
+                <i class="fa-solid fa-plus"></i> New Chat
+            </button>
+        </div>
+        
+        <div class="history-list" id="historyList">
+            <!-- Dynamic History Items -->
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <i class="fa-solid fa-circle-user"></i>
+                <span id="usernameDisplay">User</span>
+            </div>
+            <a href="/logout" class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Chat Window -->
+    <div class="main-chat">
+        <div class="header">
+            <div class="header-left">
+                <div class="bot-avatar"><i class="fa-solid fa-robot"></i></div>
+                <div class="header-info">
+                    <h2>AI ChatBot</h2>
+                    <p>Your Virtual Assistant</p>
+                </div>
+            </div>
+            <div class="status-badge">
+                <span class="status-dot"></span> Online
+            </div>
+        </div>
+
+        <div class="chat-container" id="chatBox">
+            <!-- Welcome message -->
+        </div>
+
+        <div class="suggestions-container">
+            <button class="suggestion-btn" onclick="sendSuggestion('Explain this topic')">Explain this topic</button>
+            <button class="suggestion-btn" onclick="sendSuggestion('Give me important questions')">Give me important questions</button>
+            <button class="suggestion-btn" onclick="sendSuggestion('Create short notes')">Create short notes</button>
+            <button class="suggestion-btn" onclick="sendSuggestion('Help me prepare for exams')">Help me prepare for exams</button>
+        </div>
+
+        <div class="input-container">
+            <div class="input-box">
+                <input type="text" id="userInput" placeholder="Enter Message..." onkeypress="handleKeyPress(event)">
+                <button class="send-btn" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentChatId = null;
+
+        window.onload = function() {
+            renderWelcomeMessage();
+            loadChatHistory();
+        };
+
+        function renderWelcomeMessage() {
+            const chatBox = document.getElementById("chatBox");
+            chatBox.innerHTML = `
+                <div class="message bot-message">
+                    <div class="msg-avatar"><i class="fa-solid fa-robot"></i></div>
+                    <div class="msg-bubble">
+                        Hello! How can I help you today?
+                    </div>
+                </div>
+            `;
+        }
+
+        function loadChatHistory() {
+            fetch("/get-chats")
+                .then(res => res.json())
+                .then(data => {
+                    if (data.current_user) {
+                        document.getElementById("usernameDisplay").innerText = data.current_user;
+                    }
+                    const historyList = document.getElementById("historyList");
+                    historyList.innerHTML = "";
+                    if (data.chats && data.chats.length > 0) {
+                        data.chats.forEach(chat => {
+                            const historyItem = document.createElement("div");
+                            historyItem.classList.add("history-item");
+                            if (chat.chat_id === currentChatId) historyItem.classList.add("active");
+                            historyItem.innerText = chat.title || "Chat Session";
+                            historyItem.onclick = () => loadChatMessages(chat.chat_id);
+                            historyList.appendChild(historyItem);
+                        });
+                    }
+                })
+                .catch(err => console.log("Error loading sidebar chats:", err));
+        }
+
+        function loadChatMessages(chatId) {
+            currentChatId = chatId;
+            fetch(`/get-messages/${chatId}`)
+                .then(res => res.json())
+                .then(data => {
+                    renderWelcomeMessage();
+                    if (data.messages && data.messages.length > 0) {
+                        data.messages.forEach(item => {
+                            if (item.user_message) appendMessage(item.user_message, "user");
+                            if (item.bot_reply) appendMessage(item.bot_reply, "bot");
+                        });
+                    }
+                    loadChatHistory();
+                })
+                .catch(err => console.log("Error loading messages:", err));
+        }
+
+        function startNewChat() {
+            fetch("/new-chat", { method: "POST" })
+                .then(res => res.json())
+                .then(data => {
+                    currentChatId = data.chat_id;
+                    renderWelcomeMessage();
+                    loadChatHistory();
+                })
+                .catch(err => console.log("Error initializing new chat:", err));
+        }
+
+        function sendMessage() {
+            const inputField = document.getElementById("userInput");
+            const messageText = inputField.value.trim();
+
+            if (!messageText) return;
+
+            appendMessage(messageText, "user");
+            inputField.value = "";
+
+            const loadingId = appendMessage("Thinking... 🧐", "bot");
+
+            fetch("/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ 
+                    message: messageText,
+                    chat_id: currentChatId
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.chat_id) currentChatId = data.chat_id;
+                const loadingBubble = document.getElementById(loadingId);
+                if (loadingBubble) {
+                    loadingBubble.innerHTML = marked.parse(data.reply);
+                }
+                loadChatHistory();
+            })
+            .catch(err => {
+                const loadingBubble = document.getElementById(loadingId);
+                if (loadingBubble) {
+                    loadingBubble.innerText = "Error getting response. Try again!";
+                }
+            });
+        }
+
+        function appendMessage(text, sender) {
+            const chatBox = document.getElementById("chatBox");
+            const messageDiv = document.createElement("div");
+            messageDiv.classList.add("message", sender === "user" ? "user-message" : "bot-message");
+
+            const id = "msg-" + Date.now();
+
+            if (sender === "bot") {
+                messageDiv.innerHTML = `
+                    <div class="msg-avatar"><i class="fa-solid fa-robot"></i></div>
+                    <div class="msg-bubble" id="${id}">${marked.parse(text)}</div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="msg-bubble">${text}</div>
+                `;
+            }
+
+            chatBox.appendChild(messageDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            return id;
+        }
+
+        function sendSuggestion(text) {
+            document.getElementById("userInput").value = text;
+            sendMessage();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        }
+    </script>
+</body>
+</html>

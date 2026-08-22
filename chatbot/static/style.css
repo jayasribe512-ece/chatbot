@@ -1,0 +1,133 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body{
+    background:#181524; /* Dark Slate Violet Background */
+    color:#e2e8f0;       /* Soft Light Gray Text */
+    height:100vh;
+}
+
+.container{
+    display:flex;
+    height:100vh;
+}
+
+.sidebar{
+    width:280px;
+    background:#211c30; /* Dark Violet-Gray Sidebar */
+    color:#e2e8f0;
+    padding:20px;
+    border-right:1px solid #332d48;
+}
+
+.sidebar h2{
+    margin-bottom:20px;
+    color:#c084fc;       /* Light Purple Highlight Header */
+}
+
+.card{
+    background:#2a243d; /* Darker Slate Card Background */
+    padding:15px;
+    border-radius:15px;
+    margin-bottom:20px;
+    border:1px solid #3b3352;
+}
+
+.topics button{
+    width:100%;
+    margin-bottom:10px;
+    padding:12px;
+    border:1px solid #3b3352;
+    border-radius:10px;
+    background:#252036;
+    color:#cbd5e1;
+    cursor:pointer;
+    transition:all 0.2s ease;
+}
+
+.topics button:hover{
+    background:#8b5cf6; /* Electric Violet on Hover */
+    color:#ffffff;
+    border-color:#8b5cf6;
+}
+
+.chat-section{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+}
+
+.header{
+    background:linear-gradient(135deg, #2a243d, #211c30);
+    color:#ffffff;
+    padding:20px;
+    border-bottom:1px solid #332d48;
+}
+
+#chat-box{
+    flex:1;
+    overflow-y:auto;
+    padding:20px;
+    background:#181524;
+}
+
+.user-message{
+    background:linear-gradient(135deg, #8b5cf6, #7c3aed); /* Vibrant Violet Bubble */
+    color:white;
+    padding:12px;
+    border-radius:15px;
+    margin:10px 0;
+    margin-left:auto;
+    max-width:70%;
+}
+
+.bot-message{
+    background:#252036; /* Grayish Violet Bubble */
+    color:#e2e8f0;
+    padding:12px;
+    border-radius:15px;
+    border:1px solid #332d48;
+    margin:10px 0;
+    max-width:70%;
+}
+
+.input-area{
+    display:flex;
+    padding:20px;
+    background:#211c30;
+    border-top:1px solid #332d48;
+}
+
+.input-area input{
+    flex:1;
+    padding:15px;
+    border:1px solid #3b3352;
+    border-radius:15px;
+    background:#181524;
+    color:#ffffff;
+    outline:none;
+}
+
+.input-area input:focus{
+    border-color:#8b5cf6;
+}
+
+.input-area button{
+    width:60px;
+    margin-left:10px;
+    border:none;
+    border-radius:15px;
+    background:linear-gradient(135deg, #8b5cf6, #7c3aed); /* Send Button Violet Gradient */
+    color:white;
+    font-size:20px;
+    cursor:pointer;
+    transition:transform 0.2s;
+}
+
+.input-area button:hover{
+    transform:scale(1.05);
+}
